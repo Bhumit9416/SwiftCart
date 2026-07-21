@@ -1,21 +1,28 @@
 # SwiftCart↗
 
-Production-style **full-stack e-commerce platform** — not a toy CRUD demo.
+**Live storefront:** https://swiftcart-web-pi.vercel.app  
+**Live API:** https://swiftcart-api.vercel.app  
+**API docs:** https://swiftcart-api.vercel.app/api/docs  
 
-React storefront + Node/Express API with JWT/refresh auth, Neon PostgreSQL, optional Redis cache, coupons, reviews, wishlist, mock payments, idempotent checkout, admin analytics, audit logs, OpenAPI docs, tests, and CI.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://swiftcart-web-pi.vercel.app)
+[![API](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)](https://swiftcart-api.vercel.app/health)
+[![Docs](https://img.shields.io/badge/Swagger-OpenAPI-85ea2d?style=for-the-badge&logo=swagger)](https://swiftcart-api.vercel.app/api/docs)
+
+Production-style **full-stack e-commerce platform** — React storefront + Node/Express API with JWT/refresh auth, Neon PostgreSQL, optional Redis cache, coupons, reviews, wishlist, mock payments, idempotent checkout, admin analytics, audit logs, OpenAPI docs, tests, and CI.
 
 ## Live demo
 
 | Layer | URL |
 |---|---|
-| Storefront | https://swiftcart-web-pi.vercel.app |
-| API | https://swiftcart-api.vercel.app |
-| API docs | https://swiftcart-api.vercel.app/api/docs |
+| **Storefront** | https://swiftcart-web-pi.vercel.app |
+| **API** | https://swiftcart-api.vercel.app |
+| **API docs** | https://swiftcart-api.vercel.app/api/docs |
+| **Health** | https://swiftcart-api.vercel.app/health |
 | Database | Neon Postgres (Vercel) |
-| Repo | https://github.com/Bhumit9416/SwiftCart |
+| Repository | https://github.com/Bhumit9416/SwiftCart |
 
-Admin login: `admin@swiftcart.dev` / `Admin@12345`  
-Demo coupons: `SWIFT10`, `SAVE500`
+**Admin login:** `admin@swiftcart.dev` / `Admin@12345`  
+**Demo coupons:** `SWIFT10`, `SAVE500`
 
 ---
 
@@ -40,7 +47,7 @@ Neon PostgreSQL
 
 ### Why this is “heavy”
 
-- Transactional checkout with row locks + inventory guards under concurrency  
+- Transactional checkout with row-level locks + inventory guards under concurrency  
 - Idempotent checkout (`Idempotency-Key`) to prevent double charges on retries  
 - Coupon engine with redemption limits / min spend  
 - Order status state machine (`paid → processing → shipped → fulfilled`)  
