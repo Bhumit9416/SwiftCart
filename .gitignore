@@ -1,0 +1,11 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.env
+.DS_Store
+npm-debug.log*
+coverage/
+dist/
+*.log
+.idea/
+.vscode/
