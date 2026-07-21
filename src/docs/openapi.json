@@ -1,0 +1,30 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SwiftCart API",
+    "version": "2.0.0",
+    "description": "Full-stack e-commerce platform API with JWT auth, transactional checkout, coupons, reviews, wishlist, and admin analytics."
+  },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/health": {
+      "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/auth/register": { "post": { "summary": "Register customer", "responses": { "201": { "description": "Created" } } } },
+    "/api/auth/login": { "post": { "summary": "Login", "responses": { "200": { "description": "OK" } } } },
+    "/api/auth/refresh": { "post": { "summary": "Refresh access token", "responses": { "200": { "description": "OK" } } } },
+    "/api/products": { "get": { "summary": "List products with filters", "responses": { "200": { "description": "OK" } } } },
+    "/api/orders/checkout": {
+      "post": {
+        "summary": "Transactional checkout with optional coupon + idempotency key",
+        "responses": { "201": { "description": "Order created" } }
+      }
+    },
+    "/api/admin/dashboard": { "get": { "summary": "Admin KPIs", "responses": { "200": { "description": "OK" } } } }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  }
+}

@@ -1,78 +1,16 @@
 const bcrypt = require('bcryptjs');
 const pool = require('./pool');
 const config = require('../config');
+const schemaSql = require('./schema.sql');
+const logger = require('../utils/logger');
 
 let ready;
 
-const schemaSql = `
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-
-DO $$ BEGIN
-  CREATE TYPE user_role AS ENUM ('customer', 'admin');
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
-
-DO $$ BEGIN
-  CREATE TYPE order_status AS ENUM ('pending', 'paid', 'cancelled', 'fulfilled');
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
-
-CREATE TABLE IF NOT EXISTS users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  full_name TEXT NOT NULL,
-  role user_role NOT NULL DEFAULT 'customer',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS products (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  sku TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
-  inventory INTEGER NOT NULL DEFAULT 0 CHECK (inventory >= 0),
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_products_active_name ON products (is_active, name);
-
-CREATE TABLE IF NOT EXISTS cart_items (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-  quantity INTEGER NOT NULL CHECK (quantity > 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id, product_id)
-);
-
-CREATE TABLE IF NOT EXISTS orders (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES users(id),
-  status order_status NOT NULL DEFAULT 'pending',
-  total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS order_items (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id UUID NOT NULL REFERENCES products(id),
-  product_name TEXT NOT NULL,
-  unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
-  quantity INTEGER NOT NULL CHECK (quantity > 0),
-  line_total_cents INTEGER NOT NULL CHECK (line_total_cents >= 0)
-);
-
-CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders (user_id);
-CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);
-`;
+const categories = [
+  { slug: 'apparel', name: 'Apparel', description: 'Everyday wear engineered for speed.' },
+  { slug: 'accessories', name: 'Accessories', description: 'Finishing pieces for the kit.' },
+  { slug: 'gear', name: 'Gear', description: 'Utility objects for the commute.' },
+];
 
 const sampleProducts = [
   {
@@ -81,6 +19,8 @@ const sampleProducts = [
     description: 'Soft cotton tee with a clean everyday fit.',
     price_cents: 2499,
     inventory: 120,
+    category: 'apparel',
+    tags: ['bestseller', 'cotton'],
   },
   {
     sku: 'SWIFT-HOOD-001',
@@ -88,6 +28,8 @@ const sampleProducts = [
     description: 'Midweight hoodie for cool evenings.',
     price_cents: 5999,
     inventory: 60,
+    category: 'apparel',
+    tags: ['winter', 'fleece'],
   },
   {
     sku: 'SWIFT-CAP-001',
@@ -95,6 +37,8 @@ const sampleProducts = [
     description: 'Structured cap with embroidered mark.',
     price_cents: 1999,
     inventory: 200,
+    category: 'accessories',
+    tags: ['bestseller'],
   },
   {
     sku: 'SWIFT-BOTTLE-001',
@@ -102,12 +46,63 @@ const sampleProducts = [
     description: 'Keeps drinks cold for 24 hours.',
     price_cents: 3299,
     inventory: 80,
+    category: 'gear',
+    tags: ['utility'],
+  },
+  {
+    sku: 'SWIFT-TOTE-001',
+    name: 'Transit Tote',
+    description: 'Water-resistant tote with laptop sleeve.',
+    price_cents: 4499,
+    inventory: 45,
+    category: 'gear',
+    tags: ['new', 'utility'],
+  },
+  {
+    sku: 'SWIFT-SOCK-001',
+    name: 'Merino Crew Socks',
+    description: 'Three-pack merino blend socks.',
+    price_cents: 1799,
+    inventory: 150,
+    category: 'apparel',
+    tags: ['new'],
   },
 ];
 
 async function seedIfEmpty() {
-  const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM products');
-  if (rows[0].count > 0) return;
+  for (const category of categories) {
+    await pool.query(
+      `INSERT INTO categories (slug, name, description)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (slug) DO UPDATE
+       SET name = EXCLUDED.name, description = EXCLUDED.description`,
+      [category.slug, category.name, category.description]
+    );
+  }
+
+  const catRows = await pool.query('SELECT id, slug FROM categories');
+  const catMap = Object.fromEntries(catRows.rows.map((r) => [r.slug, r.id]));
+
+  for (const product of sampleProducts) {
+    await pool.query(
+      `INSERT INTO products (sku, name, description, price_cents, inventory, category_id, tags)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (sku) DO UPDATE
+       SET category_id = EXCLUDED.category_id,
+           tags = EXCLUDED.tags,
+           description = EXCLUDED.description,
+           updated_at = NOW()`,
+      [
+        product.sku,
+        product.name,
+        product.description,
+        product.price_cents,
+        product.inventory,
+        catMap[product.category],
+        product.tags,
+      ]
+    );
+  }
 
   const passwordHash = await bcrypt.hash(config.admin.password, 12);
   await pool.query(
@@ -118,14 +113,16 @@ async function seedIfEmpty() {
     [config.admin.email, passwordHash, 'SwiftCart Admin']
   );
 
-  for (const product of sampleProducts) {
-    await pool.query(
-      `INSERT INTO products (sku, name, description, price_cents, inventory)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (sku) DO NOTHING`,
-      [product.sku, product.name, product.description, product.price_cents, product.inventory]
-    );
-  }
+  await pool.query(
+    `INSERT INTO coupons (code, description, percent_off, min_subtotal_cents, max_redemptions, ends_at)
+     VALUES ('SWIFT10', '10% off orders over $20', 10, 2000, 1000, NOW() + INTERVAL '180 days')
+     ON CONFLICT (code) DO NOTHING`
+  );
+  await pool.query(
+    `INSERT INTO coupons (code, description, amount_off_cents, min_subtotal_cents, max_redemptions, ends_at)
+     VALUES ('SAVE500', '$5 off orders over $35', 500, 3500, 500, NOW() + INTERVAL '180 days')
+     ON CONFLICT (code) DO NOTHING`
+  );
 }
 
 async function ensureSchema() {
@@ -135,9 +132,13 @@ async function ensureSchema() {
       if (process.env.RUN_SEED !== 'false') {
         await seedIfEmpty();
       }
-    })();
+      logger.info('schema ready');
+    })().catch((err) => {
+      ready = undefined;
+      throw err;
+    });
   }
   return ready;
 }
 
-module.exports = { ensureSchema };
+module.exports = { ensureSchema, seedIfEmpty };

@@ -19,7 +19,7 @@ async function getCart(userId) {
     `SELECT ci.id, ci.product_id, ci.quantity, p.sku, p.name, p.price_cents, p.inventory
      FROM cart_items ci
      JOIN products p ON p.id = ci.product_id
-     WHERE ci.user_id = $1 AND p.is_active = TRUE
+     WHERE ci.user_id = $1 AND p.is_active = TRUE AND p.deleted_at IS NULL
      ORDER BY ci.created_at ASC`,
     [userId]
   );
@@ -35,15 +35,16 @@ async function upsertCartItem(userId, productId, quantity) {
   }
 
   const productResult = await pool.query(
-    `SELECT id, inventory, is_active FROM products WHERE id = $1`,
+    `SELECT id, inventory, reserved, is_active, deleted_at FROM products WHERE id = $1`,
     [productId]
   );
   const product = productResult.rows[0];
-  if (!product || !product.is_active) {
+  if (!product || !product.is_active || product.deleted_at) {
     throw createError(404, 'Product not found');
   }
-  if (quantity > product.inventory) {
-    throw createError(400, `Only ${product.inventory} units available`);
+  const available = product.inventory - (product.reserved || 0);
+  if (quantity > available) {
+    throw createError(400, `Only ${available} units available`);
   }
 
   await pool.query(

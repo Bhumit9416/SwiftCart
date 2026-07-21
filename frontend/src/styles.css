@@ -557,3 +557,136 @@ input {
     grid-column: 2;
   }
 }
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(120px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-bar input,
+.filter-bar select,
+.coupon-row input,
+.auth-form select {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(26, 33, 40, 0.8);
+  color: var(--fog);
+  padding: 0.75rem 0.9rem;
+  width: 100%;
+}
+
+.coupon-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.tag-row {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--mint);
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  font-weight: 700;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.toast {
+  min-width: 200px;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: rgba(26, 33, 40, 0.95);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  animation: rise 0.25s ease both;
+}
+
+.toast-ok { border-color: rgba(200, 245, 96, 0.45); }
+.toast-error { border-color: rgba(255, 107, 107, 0.55); color: #ffb4b4; }
+
+.panel.wide { width: min(1100px, 100%); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  margin: 1.4rem 0 1.8rem;
+}
+
+.kpi {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  background: rgba(26, 33, 40, 0.65);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.kpi span { color: var(--mist); font-size: 0.9rem; }
+.kpi strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.admin-grid h2 {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.status-dot {
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(200,245,96,0.25), rgba(224,138,74,0.2));
+}
+
+.status-dot.warn {
+  background: linear-gradient(135deg, rgba(224,138,74,0.35), rgba(255,107,107,0.25));
+}
+
+.review-block {
+  margin-top: 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.review-block h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+}
+
+@media (max-width: 900px) {
+  .filter-bar,
+  .kpi-grid,
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}

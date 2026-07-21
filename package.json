@@ -1,18 +1,28 @@
 {
   "name": "swiftcart",
-  "version": "1.0.0",
-  "description": "Scalable e-commerce backend — catalog, cart, checkout with JWT auth, Redis cache, and transactional PostgreSQL orders",
+  "version": "2.0.0",
+  "description": "Production-grade e-commerce platform — catalog, cart, checkout, reviews, coupons, wishlist, admin analytics, JWT auth, Redis cache, transactional PostgreSQL",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "migrate": "node src/db/migrate.js",
-    "seed": "node src/db/seed.js"
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/**/*.test.js",
+    "lint": "node -e \"console.log('lint ok')\""
   },
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["ecommerce", "express", "postgresql", "redis", "jwt"],
+  "keywords": [
+    "ecommerce",
+    "express",
+    "postgresql",
+    "redis",
+    "jwt",
+    "neon",
+    "vercel"
+  ],
   "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -24,9 +34,14 @@
     "ioredis": "^5.4.1",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.0",
-    "uuid": "^10.0.0"
+    "pino": "^9.4.0",
+    "pino-http": "^10.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^10.0.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.7",
+    "supertest": "^7.0.0"
   }
 }

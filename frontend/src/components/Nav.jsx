@@ -11,7 +11,9 @@ export default function Nav() {
       </Link>
       <nav className="nav-links">
         <NavLink to="/shop">Shop</NavLink>
+        {user && <NavLink to="/wishlist">Wishlist</NavLink>}
         {user && <NavLink to="/orders">Orders</NavLink>}
+        {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         {user ? (
           <>
             <NavLink to="/cart">Cart</NavLink>

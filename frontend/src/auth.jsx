@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from './api';
+import { api, getToken, setRefreshToken, setToken } from './api';
 
 const AuthContext = createContext(null);
 
@@ -14,18 +14,19 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      setUser({
-        id: payload.sub,
-        email: payload.email,
-        role: payload.role,
-      });
-    } catch {
-      setToken(null);
-    } finally {
-      setReady(true);
-    }
+    api
+      .me()
+      .then(setUser)
+      .catch(() => {
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          setUser({ id: payload.sub, email: payload.email, role: payload.role });
+        } catch {
+          setToken(null);
+          setRefreshToken(null);
+        }
+      })
+      .finally(() => setReady(true));
   }, []);
 
   const value = useMemo(
@@ -34,18 +35,21 @@ export function AuthProvider({ children }) {
       ready,
       async login(email, password) {
         const result = await api.login({ email, password });
-        setToken(result.token);
+        setToken(result.token || result.accessToken);
+        setRefreshToken(result.refreshToken);
         setUser(result.user);
         return result.user;
       },
       async register(fullName, email, password) {
         const result = await api.register({ fullName, email, password });
-        setToken(result.token);
+        setToken(result.token || result.accessToken);
+        setRefreshToken(result.refreshToken);
         setUser(result.user);
         return result.user;
       },
       logout() {
         setToken(null);
+        setRefreshToken(null);
         setUser(null);
       },
     }),
