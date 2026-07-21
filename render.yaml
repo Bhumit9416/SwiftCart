@@ -1,0 +1,34 @@
+# Backend + PostgreSQL on Render (free tier friendly).
+# Frontend stays on Vercel and points VITE_API_URL at this API.
+databases:
+  - name: swiftcart-db
+    plan: free
+
+services:
+  - type: web
+    name: swiftcart-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: swiftcart-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: RUN_SEED
+        value: "true"
+      - key: ADMIN_EMAIL
+        value: admin@swiftcart.dev
+      - key: ADMIN_PASSWORD
+        value: Admin@12345
+      - key: CACHE_TTL_SECONDS
+        value: "300"

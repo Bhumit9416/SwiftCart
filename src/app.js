@@ -28,7 +28,7 @@ app.use(
 app.get('/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
-    const redisOk = redis.status === 'ready' ? 'up' : 'down';
+    const redisOk = redis && redis.status === 'ready' ? 'up' : 'disabled';
     res.json({
       status: 'ok',
       service: 'SwiftCart',

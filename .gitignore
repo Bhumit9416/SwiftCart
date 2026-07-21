@@ -2,6 +2,7 @@ node_modules/
 frontend/node_modules/
 frontend/dist/
 .env
+.env.local
 .DS_Store
 npm-debug.log*
 coverage/
@@ -9,3 +10,5 @@ dist/
 *.log
 .idea/
 .vscode/
+.vercel
+frontend/.vercel

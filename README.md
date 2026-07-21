@@ -2,14 +2,24 @@
 
 Full-stack e-commerce app: React storefront + Node backend for **catalog**, **cart**, and **checkout**.
 
+## Live demo
+
+| Layer | URL |
+|---|---|
+| Storefront (Vercel) | https://swiftcart-web-pi.vercel.app |
+| API (Vercel) | https://swiftcart-api.vercel.app |
+| Database | Neon Postgres (via Vercel) |
+
+Login: `admin@swiftcart.dev` / `Admin@12345`
+
 | Layer | Tech |
 |---|---|
-| Frontend | React + Vite (Nginx in Docker) |
-| API | Node.js + Express |
+| Frontend | React + Vite → Vercel |
+| API | Node.js + Express → Vercel Serverless |
 | Auth | JWT + role-based access (`customer` / `admin`) |
-| DB | PostgreSQL (transactional checkout, row locks) |
-| Cache | Redis (product + inventory hot reads) |
-| Deploy | Docker Compose → AWS EC2 |
+| DB | Neon PostgreSQL (transactional checkout, row locks) |
+| Cache | Redis optional (Docker local / Upstash) |
+| Local / AWS | Docker Compose → EC2 |
 
 ---
 
